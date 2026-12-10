@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         })
 
         val footer = TextView(this).apply {
-            text = "配置モード: ドラッグ / ピンチで拡大縮小"
+            text = "USB接続はPCアプリから自動設定　·　配置: ドラッグ / ピンチ"
             textSize = 10f
             setTextColor(Color.rgb(159, 160, 164))
             gravity = Gravity.CENTER

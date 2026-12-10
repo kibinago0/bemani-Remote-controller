@@ -1,43 +1,25 @@
 # BEAT KEY Remote
 
-Androidのネイティブアプリから、USB接続されたWindows PCへキー入力を送るbeatmania風コントローラーです。Android側はブラウザーを使わず、Windows側は軽量なTCP受信アプリです。
+Androidのネイティブアプリから、USB接続されたWindows PCへキー入力を送るbeatmania風コントローラーです。
 
-## GitHub Actionsでビルド
+## インストール
 
-`Actions`から`Build Android and Windows`を実行すると、次の成果物が作成されます。
+GitHub Actionsの`Build Android and Windows`から次をダウンロードします。
 
-- `bemani-remote-android`: Android端末にインストールするAPK
-- `bemani-remote-windows`: Windows x64向けの単体実行ファイル
+- `bemani-remote-android`: スマートフォンにインストールするAPK
+- `bemani-remote-windows`: USB接続を自動設定するWindowsアプリとADBのZIP
 
-mainブランチへのpushとPull Requestでも自動ビルドします。
+## 接続手順
 
-## 接続と使い方
+1. Windows用ZIPをフォルダーに展開し、`BemaniRemote.Receiver.exe`を起動します。コマンド入力やADBの別途インストールは不要です。
+2. Android端末で開発者向けオプションとUSBデバッグを有効にし、USBケーブルでPCへ接続します。
+3. 初回接続時は、スマートフォンに出る「USBデバッグを許可しますか？」を承認してください。Windowsの画面に接続状態が表示されます。
+4. APKをインストールして`BEAT KEY Remote`を起動します。以後はUSB接続とアプリ起動で自動的に接続します。Windowsアプリは接続中に起動したままにしてください。
 
-1. Windows側の`BemaniRemote.Receiver.exe`を起動します。.NETランタイムは不要です。
-2. Android端末で開発者向けオプションとUSBデバッグを有効にしてPCに接続し、USBデバッグ許可を承認します。
-3. PCでADBポート転送を設定します。
+「USBデバッグの設定方法」ボタンからAndroid公式の設定手順を確認できます。端末が検出されない場合は、USBデバッグが有効か、USBケーブルがデータ通信に対応しているか確認してください。Windowsで端末のADBドライバーが必要な場合があります。
 
-   ```powershell
-   adb reverse tcp:27272 tcp:27272
-   ```
+「配置」を押して編集モードにし、ボタンを個別にドラッグして移動、2本指でピンチして拡大・縮小できます。「キー設定」ではボタンごとのキーを選べます。横・縦画面それぞれの配置とキー割り当ては端末に保存されます。入力先のゲームはWindowsで前面にしてください。
 
-4. APKをインストールして`BEAT KEY Remote`を起動します。画面上部が「USB 接続中」になれば操作できます。
-5. 「配置」を押して編集モードにし、各ボタンをドラッグして移動、2本指でピンチして個別に拡大・縮小します。「配置 完了」でプレイモードに戻ります。
-6. 「キー設定」から各ボタンに割り当てるキーを選びます。初期割り当ては`D F J K L`と`Space`です。
+## ビルド
 
-横・縦画面それぞれの配置とキー割り当ては端末に保存されます。入力はWindowsで現在前面にあるアプリへ送られるため、ゲームを前面にしてください。
-
-## 動作の軽さと入力遅延
-
-Androidはタッチ入力を固定長キューに渡し、USB通信は専用スレッドで処理します。入力待ちの間はブロックし、一定間隔のポーリングをしません。Windows側も接続・入力イベントを非同期で待ち、キー操作時だけ`SendInput`を呼び出します。
-
-## 手動ビルド
-
-必要なもの: .NET 10 SDK、Android SDK、JDK 17、Gradle 8.9。
-
-```powershell
-dotnet publish .\PcReceiver\BemaniRemote.Receiver.csproj -c Release -r win-x64 --self-contained -p:PublishAot=true -p:StripSymbols=true
-gradle -p .\AndroidApp assembleDebug
-```
-
-ADB転送は`adb reverse --remove tcp:27272`で解除できます。Windows受信アプリはループバックアドレスのみで待ち受けます。
+GitHub Actionsはmainブランチへのpush、Pull Request、手動実行でAndroid APKとADB同梱のWindows ZIPをビルドします。手動ビルドには.NET 10 SDK、Android SDK、JDK 17、Gradle 8.9が必要です。

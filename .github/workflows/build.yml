@@ -41,10 +41,22 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Publish standalone receiver
+      - name: Publish Windows connection app
         run: dotnet publish .\PcReceiver\BemaniRemote.Receiver.csproj -c Release -r win-x64 --self-contained -p:PublishAot=true -p:StripSymbols=true -o .\publish\windows
+      - name: Bundle Android platform tools
+        shell: pwsh
+        run: |
+          $toolsZip = Join-Path $env:RUNNER_TEMP 'platform-tools.zip'
+          $toolsDir = Join-Path $env:RUNNER_TEMP 'platform-tools'
+          $bundleDir = Join-Path $PWD 'publish\bundle'
+          Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $toolsZip
+          Expand-Archive -LiteralPath $toolsZip -DestinationPath $env:RUNNER_TEMP -Force
+          New-Item -ItemType Directory -Path (Join-Path $bundleDir 'platform-tools') -Force | Out-Null
+          Copy-Item .\publish\windows\BemaniRemote.Receiver.exe $bundleDir
+          Copy-Item -Path (Join-Path $toolsDir 'adb.exe'), (Join-Path $toolsDir 'AdbWinApi.dll'), (Join-Path $toolsDir 'AdbWinUsbApi.dll') -Destination (Join-Path $bundleDir 'platform-tools') -Force
+          Compress-Archive -Path (Join-Path $bundleDir '*') -DestinationPath .\publish\bemani-remote-windows.zip -Force
       - uses: actions/upload-artifact@v4
         with:
           name: bemani-remote-windows
-          path: publish/windows/BemaniRemote.Receiver.exe
+          path: publish/bemani-remote-windows.zip
           if-no-files-found: error
